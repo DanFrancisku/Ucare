@@ -13,8 +13,57 @@ Ucare is care software for supported living and care homes (SEND / autism care).
 - Care notes, incidents (ABC), handovers per flat, rota
 - Manager review of incidents, director overview
 
-## How to open
-Open `index.html` in a browser. Data is saved only in your own browser.
+## How to run
+You need [Node.js](https://nodejs.org) 20 or newer.
+
+```bash
+npm install
+npm run dev       # open the link it prints, e.g. http://localhost:5173
+```
+
+Other commands:
+
+```bash
+npm run build     # type-check and build to dist/ (any static host can serve it)
+npm run preview   # serve the built dist/ locally
+```
+
+Data is saved only in your own browser (localStorage).
+
+## How the code is laid out
+Built with Vite, React and TypeScript. The look is the same CSS as the original single-file demo.
+
+```
+src/
+  main.tsx              start-up: providers + <App/>
+  types.ts              data shapes (notes, incidents, handovers, clients…)
+  styles/app.css        all styling
+  data/
+    demo.ts             fixed demo data: units, people, staff, demo users, lists
+    seed.ts             fake records the demo starts with
+  lib/
+    time.ts             date/time helpers
+    rota.ts             shifts and the demo rota
+  store/
+    repository.ts       CareRepository – the one interface for reading/writing records
+    localRepository.ts  today's version: saved in localStorage
+    index.ts            picks which repository the app uses
+    CareDataContext.tsx React state + actions (addNote, addIncident, …)
+  app/
+    App.tsx             chooses the screen for the current user and view
+    AppState.tsx        signed-in user + which screen/tab/filter is showing
+    Toast.tsx           short pop-up messages
+  views/                one file per screen (StaffHome, ManagerHome, Rota, …)
+  sheets/               the bottom-sheet forms (note, incident, handover, review)
+  components/           shared pieces (cards, pills, tabs, bottom nav…)
+```
+
+### Adding the backend later
+All reads and writes go through `CareRepository` (`src/store/repository.ts`).
+To move to Supabase, add a `supabaseRepository.ts` with the same methods and
+switch it in `src/store/index.ts`; the screens don't change. The demo sign-in
+(`login`/`logout` in `src/app/AppState.tsx`) is the other piece that becomes
+real Supabase auth, and the fixed lists in `src/data/demo.ts` become tables.
 
 ## Next steps
 - Real login and database (Supabase, London region)
