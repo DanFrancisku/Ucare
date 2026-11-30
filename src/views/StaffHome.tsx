@@ -1,6 +1,6 @@
 import { DC_TIME, getUnit } from '../data/demo';
 import { firstName, goesDC, isToday } from '../lib/time';
-import { myShift } from '../lib/rota';
+import { endTime, inNoteWindow, myShift } from '../lib/rota';
 import { useApp, useUser } from '../app/AppState';
 import { useData } from '../store/CareDataContext';
 import { WhereButtons } from '../components/WhereButtons';
@@ -11,7 +11,7 @@ import { HandoverCard } from '../components/HandoverCard';
 /** Support worker's home: today's shift, their person, quick actions. */
 export function StaffHome() {
   const user = useUser();
-  const { go } = useApp();
+  const { go, openSheet } = useApp();
   const db = useData();
   const ms = myShift(user.name);
   if (!ms)
@@ -23,6 +23,7 @@ export function StaffHome() {
     );
   const c = ms.client, unit = getUnit(c.unit), first = firstName(c.name);
   const notes = db.notes.filter((n) => n.client === c.id && isToday(n.time)).sort((a, b) => b.time - a.time);
+  const mine = notes.some((n) => n.staff === user.name && n.shift === ms.shift.name);
   const ho = db.handovers.filter((h) => h.client === c.id).sort((a, b) => b.time - a.time)[0];
   return (
     <div className="page">
@@ -35,6 +36,13 @@ export function StaffHome() {
           {unit.name} unit · {c.ratio}:1 support{ms.with.length ? ' · with ' + ms.with.join(', ') : ' · you are the only worker'}
         </div>
       </div>
+      {inNoteWindow(ms.shift) && !mine && (
+        <div className="card" style={{ background: '#fdf0dc', borderColor: '#f0d3a6' }}>
+          ✍️ <b>Time to write your care note</b>
+          <div className="small muted">Your shift ends at {endTime(ms.shift)}. Write one paragraph about {first}'s whole shift.</div>
+          <button className="btn full" style={{ marginTop: 10 }} onClick={() => openSheet('note', c.id)}>Write care note</button>
+        </div>
+      )}
       {goesDC(c) ? (
         <div className="card" style={{ background: 'var(--soft)', borderColor: '#c9dfe9' }}>
           🏢 <b>Day centre today</b> {DC_TIME}
@@ -52,11 +60,11 @@ export function StaffHome() {
       <QuickActions clientId={c.id} />
       <h2>Last handover for {c.flat}</h2>
       {ho ? <HandoverCard handover={ho} /> : <div className="empty">No handover yet.</div>}
-      <h2>Today's notes for {first}</h2>
+      <h2>Today's care notes for {first}</h2>
       {notes.length ? (
         notes.map((n) => <NoteCard key={n.id} note={n} showClient={false} />)
       ) : (
-        <div className="card" style={{ background: '#fdf0dc', borderColor: '#f0d3a6' }}>⏰ No note yet today. Please add one.</div>
+        <div className="card" style={{ background: '#fdf0dc', borderColor: '#f0d3a6' }}>⏰ No care note yet today. Write one paragraph for the whole shift in the last 30 minutes (your shift ends at {endTime(ms.shift)}).</div>
       )}
       <button className="btn light full" onClick={() => go('client', { client: c.id, tab: 'notes' })}>
         Open {first}'s profile

@@ -42,15 +42,26 @@ export interface DemoUser {
 
 export interface Shift {
   id: number;
-  name: string;
+  name: ShiftName;
   time: string;
+  /** Shift end as minutes after midnight. */
+  end: number;
 }
 
+export type ShiftName = 'Day' | 'Evening' | 'Night';
+
+/**
+ * End-of-shift care note: one free-text paragraph per person per carer per shift,
+ * written in the last half hour of the shift. It covers everything together
+ * (personal care, food, day centre, activities, mood, health…).
+ */
 export interface CareNote {
   id: string;
   client: string;
   staff: string;
-  cat: string;
+  /** The shift this note covers. */
+  shift: ShiftName;
+  /** Overall mood across the shift. */
   mood: string;
   text: string;
   family: boolean;
@@ -89,7 +100,7 @@ export interface WhereStatus {
 
 /** Everything that changes. Today it is saved in localStorage. */
 export interface CareData {
-  v: 2;
+  v: 3;
   notes: CareNote[];
   incidents: Incident[];
   handovers: Handover[];

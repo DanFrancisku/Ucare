@@ -27,8 +27,8 @@ export function Family() {
       {notes.length ? (
         notes.map((n) => (
           <div key={n.id} className="card note" style={noteColor(getUnit(c.unit).color)}>
-            <div className="meta">{fmtDay(n.time)} {fmtT(n.time)} · {n.cat} {n.mood}</div>
-            {n.text}
+            <div className="meta">{n.shift} shift · {fmtDay(n.time)} {fmtT(n.time)} {n.mood}</div>
+            <div className="text">{n.text}</div>
           </div>
         ))
       ) : (

@@ -13,9 +13,9 @@ export function NoteCard({ note: n, showClient = true }: { note: CareNote; showC
             <b style={{ color: 'var(--ink)' }}>{c.name}</b> ·{' '}
           </>
         )}
-        {fmtDay(n.time)} {fmtT(n.time)} · {n.cat} {n.mood}
+        {n.shift} shift · {fmtDay(n.time)} {fmtT(n.time)} {n.mood}
       </div>
-      <div>{n.text}</div>
+      <div className="text">{n.text}</div>
       <div className="lock">
         ✍️ {n.staff} · 🔒 Locked record{n.family ? ' · 👪 Shared with family' : ''}
       </div>

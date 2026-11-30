@@ -1,25 +1,37 @@
-import type { CareData, CareNote, Handover, Incident, WhereStatus } from '../types';
+import type { CareData, CareNote, Handover, Incident, ShiftName, WhereStatus } from '../types';
 import { CLIENTS, STAFF } from './demo';
-import { D, H, NOW, goesDC, uid } from '../lib/time';
+import { D, H, NOW, firstName, goesDC, uid } from '../lib/time';
+import { SHIFTS } from '../lib/rota';
 
 /** Builds the fake records the demo starts with. */
 export function seed(): CareData {
   const notes: CareNote[] = [], incidents: Incident[] = [], handovers: Handover[] = [];
   const status: Record<string, WhereStatus> = {};
-  const sample: [string, string, string, boolean][] = [
-    ['Personal care', '🙂', 'Had a shower and chose own clothes. Needed one prompt for teeth.', true],
-    ['Food & drink', '😄', 'Ate all breakfast (porridge and banana). Drank 2 cups of water.', true],
-    ['Activity', '😄', 'Went for a walk in the park for 40 minutes. Enjoyed it.', true],
-    ['Mood', '😐', 'A bit quiet after lunch. Spent time in own room, then came to the lounge.', false],
-    ['Sleep', '🙂', 'Slept well. Woke up once at 3am, settled quickly.', false],
+  const day = [
+    (f: string) => `${f} got up at 8am and had a shower with one prompt, then chose own clothes. Ate all breakfast (porridge and banana) and drank 2 cups of water. Went to day centre 10–2 and staff there said ${f} joined in music. Happy when collected. Calm afternoon doing a puzzle with staff. No concerns.`,
+    (f: string) => `Quiet morning. ${f} needed support with personal care and was happy to have a bath. Breakfast was toast and tea. We went for a walk in the park for 40 minutes, which ${f} enjoyed. A bit quiet after lunch and spent time in own room, then came to the lounge. Lunchtime meds given as planned.`,
+    (f: string) => `${f} had a good shift. Personal care done with prompts. Ate cereal for breakfast and chicken and rice for lunch, drank well all day. No day centre today so we did baking in the flat and went to the shop for milk and bread. Mood was happy and settled. No incidents.`,
   ];
-  CLIENTS.forEach((c, i) => {
-    const n = 2 + (i % 3);
-    for (let k = 0; k < n; k++) {
-      const s = sample[(i + k) % sample.length];
-      notes.push({ id: uid(), client: c.id, staff: STAFF[(i + k) % STAFF.length], cat: s[0], mood: s[1], text: s[2], family: s[3], time: NOW - (k * 2 + 1) * H - i * 7 * 60000 });
+  const evening = [
+    (f: string) => `${f} was relaxed this evening. Had pasta for tea and ate it all, plus yoghurt and 2 drinks. Watched favourite TV and listened to music. Had a shower before bed with one prompt for teeth. Evening meds given as planned. In bed by 10pm.`,
+    (f: string) => `${f} was a bit unsettled after tea, walking around the flat. We used the now and next board and played music, and ${f} calmed within 15 minutes. Ate half of dinner, offered a snack later and ate it. Washed and changed for bed with support. Evening meds given.`,
+    (f: string) => `Good evening. ${f} helped make tea (fish fingers and chips) and ate well. Short walk to the shop for milk. Phoned family and was happy after. Personal care done before bed. Evening meds given. No concerns.`,
+  ];
+  const night = (f: string) => `Settled night. ${f} went to bed at 10:30pm after a drink of warm milk. Checked every hour, slept well. Woke once at 3am for the toilet and settled again quickly. Up at 7:30am, had a wash with support. Morning meds given as planned.`;
+  // One end-of-shift paragraph per person for each shift that has already ended, today and yesterday.
+  const ends: { shift: ShiftName; t: number }[] = [];
+  for (const day of [1, 0])
+    for (const sh of SHIFTS) {
+      const d = new Date(NOW - day * D);
+      d.setHours(Math.floor(sh.end / 60), sh.end % 60, 0, 0);
+      if (d.getTime() < NOW && d.getTime() > NOW - 30 * H) ends.push({ shift: sh.name, t: d.getTime() });
     }
-    notes.push({ id: uid(), client: c.id, staff: STAFF[(i + 3) % STAFF.length], cat: 'Activity', mood: '🙂', text: 'Did an activity they enjoy with staff. Good engagement.', family: true, time: NOW - D - i * 13 * 60000 });
+  CLIENTS.forEach((c, i) => {
+    const first = firstName(c.name);
+    ends.forEach((e, k) => {
+      const text = e.shift === 'Night' ? night(first) : (e.shift === 'Day' ? day : evening)[(i + k) % 3](first);
+      notes.push({ id: uid(), client: c.id, staff: STAFF[(i * 3 + k) % STAFF.length], shift: e.shift, mood: ['🙂', '😄', '😐'][(i + k) % 3], text, family: e.shift !== 'Night', time: e.t - (8 + ((i * 7) % 20)) * 60000 });
+    });
     const h = new Date().getHours();
     status[c.id] = { where: goesDC(c) && h >= 10 && h < 14 ? 'dc' : 'flat', time: NOW - 40 * 60000, by: 'System (demo)' };
     handovers.push({
@@ -33,5 +45,5 @@ export function seed(): CareData {
     a: 'Day centre bus was 30 minutes late.', b: 'Zara repeated "bus now" loudly and cried.', c: 'Staff showed the bus time on her visual clock and gave a snack. Settled.', reviewed: false });
   incidents.push({ id: uid(), client: 'c1', staff: 'Sam Carter', time: NOW - D - 2 * H, level: 'Low',
     a: 'Fire alarm test without warning.', b: 'Leo covered ears and ran to his bedroom.', c: 'Gave headphones and stayed nearby. Settled in 5 minutes.', reviewed: true, reviewer: 'Helen Brooks', reviewNote: "Add fire alarm test dates to Leo's weekly picture plan." });
-  return { v: 2, notes, incidents, handovers, status };
+  return { v: 3, notes, incidents, handovers, status };
 }
