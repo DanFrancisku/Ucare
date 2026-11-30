@@ -12,6 +12,10 @@ Ucare is care software for supported living and care homes (SEND / autism care).
 - Day centre days, and "where is the person now"
 - Care notes, incidents (ABC), handovers per flat, rota
 - Manager review of incidents, director overview
+- Shift handover sheet (per flat, per day: 7am–9:15am, 9:15am–3pm, 3pm–10pm, 9:45pm–7am) and
+  daily cleaning schedule (per flat, week commencing, day / evening / night), ticked and signed by
+  staff on their shift. Managers see unsigned shifts and tasks not done on the "Now" screen, and
+  each person's profile has a "Checklists" tab laid out like the paper forms.
 
 ## How to run
 You need [Node.js](https://nodejs.org) 20 or newer.
@@ -44,6 +48,7 @@ src/
   lib/
     time.ts             date/time helpers
     rota.ts             shifts and the demo rota
+    checklists.ts       handover sheet + cleaning schedule tasks and shift times
   store/
     repository.ts       CareRepository – the one interface for reading/writing records
     localRepository.ts  today's version: saved in localStorage

@@ -1,17 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { CareData, CareNote, Handover, Incident, Level, WhereKey } from '../types';
+import type { CareData, CareNote, Checklist, Handover, Incident, Level, WhereKey } from '../types';
 import { uid } from '../lib/time';
 import { repository } from '.';
+import { upsertChecklist } from './checklists';
 
 export type NewNote = Pick<CareNote, 'client' | 'staff' | 'shift' | 'mood' | 'text' | 'family'>;
 export type NewIncident = Pick<Incident, 'client' | 'staff' | 'a' | 'b' | 'c'> & { level: Level };
 export type NewHandover = Pick<Handover, 'client' | 'staff' | 'shift' | 'text'>;
+export type NewChecklist = Omit<Checklist, 'id' | 'time'>;
 
 interface CareDataApi {
   data: CareData | null;
   addNote(n: NewNote): Promise<void>;
   addIncident(i: NewIncident): Promise<void>;
   addHandover(h: NewHandover): Promise<void>;
+  saveChecklist(c: NewChecklist): Promise<void>;
   reviewIncident(id: string, reviewer: string, reviewNote: string): Promise<void>;
   setWhere(clientId: string, where: WhereKey, by: string): Promise<void>;
   reset(): Promise<void>;
@@ -45,6 +48,12 @@ export function CareDataProvider({ children }: { children: ReactNode }) {
     setData((d) => d && { ...d, handovers: [...d.handovers, handover] });
   }, []);
 
+  const saveChecklist = useCallback(async (c: NewChecklist) => {
+    const checklist: Checklist = { id: uid(), ...c, time: Date.now() };
+    await repository.saveChecklist(checklist);
+    setData((d) => d && { ...d, checklists: upsertChecklist(d.checklists, checklist) });
+  }, []);
+
   const reviewIncident = useCallback(async (id: string, reviewer: string, reviewNote: string) => {
     await repository.reviewIncident(id, { reviewer, reviewNote });
     setData((d) => d && { ...d, incidents: d.incidents.map((i) => (i.id === id ? { ...i, reviewed: true, reviewer, reviewNote } : i)) });
@@ -61,8 +70,8 @@ export function CareDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const api = useMemo(
-    () => ({ data, addNote, addIncident, addHandover, reviewIncident, setWhere, reset }),
-    [data, addNote, addIncident, addHandover, reviewIncident, setWhere, reset],
+    () => ({ data, addNote, addIncident, addHandover, saveChecklist, reviewIncident, setWhere, reset }),
+    [data, addNote, addIncident, addHandover, saveChecklist, reviewIncident, setWhere, reset],
   );
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

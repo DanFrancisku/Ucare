@@ -2,6 +2,7 @@ import type { CareData, CareNote, ShiftName } from '../types';
 import { seed } from '../data/seed';
 import { noteShift } from '../lib/rota';
 import type { CareRepository } from './repository';
+import { upsertChecklist } from './checklists';
 
 /** Same key as the original single-file demo, so saved demo data carries over. */
 const KEY = 'ucare-demo-v2';
@@ -14,7 +15,8 @@ function read(): CareData {
     /* ignore broken or blocked storage */
   }
   if (db && (db.v as number) === 2) db = fromV2(db);
-  return db && db.v === 3 ? db : seed();
+  if (db && (db.v as number) === 3) db = { ...db, v: 4, checklists: [] };
+  return db && db.v === 4 ? db : seed();
 }
 
 /** v2 notes were short entries with a type ("Food & drink"…). Keep them, put the type in the text and work out the shift from the time. */
@@ -25,7 +27,7 @@ function fromV2(old: CareData): CareData {
     shift: n.shift || noteShift(n.time).name,
     text: cat ? `${cat}: ${n.text}` : n.text,
   }));
-  return { ...old, v: 3, notes };
+  return { ...old, v: 4, notes, checklists: [] };
 }
 
 /** Saved in this browser only. */
@@ -53,6 +55,10 @@ export function createLocalRepository(): CareRepository {
     },
     async addHandover(handover) {
       db = { ...db, handovers: [...db.handovers, handover] };
+      save();
+    },
+    async saveChecklist(checklist) {
+      db = { ...db, checklists: upsertChecklist(db.checklists, checklist) };
       save();
     },
     async reviewIncident(id, review) {

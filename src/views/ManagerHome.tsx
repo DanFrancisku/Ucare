@@ -6,6 +6,7 @@ import { useData } from '../store/CareDataContext';
 import { RatioPill, UnitTag, WherePill } from '../components/badges';
 import { UnitTabs } from '../components/UnitTabs';
 import { IncidentCard } from '../components/IncidentCard';
+import { ChecklistGaps } from '../components/ChecklistGaps';
 
 /** Manager's "Now" screen: key numbers, who is where, incidents to review. */
 export function ManagerHome() {
@@ -36,6 +37,7 @@ export function ManagerHome() {
           <b>⏰ No note yet today:</b> {missing.map((c) => c.name).join(', ')}
         </div>
       )}
+      <ChecklistGaps />
       <h2>Who is where now</h2>
       <UnitTabs />
       {UNITS.filter((u) => nav.unit === 'all' || nav.unit === u.id).map((u) => (

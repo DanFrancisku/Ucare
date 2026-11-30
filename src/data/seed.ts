@@ -1,7 +1,8 @@
-import type { CareData, CareNote, Handover, Incident, ShiftName, WhereStatus } from '../types';
+import type { CareData, CareNote, CheckMark, Checklist, ChecklistKind, Handover, Incident, ShiftName, WhereStatus } from '../types';
 import { CLIENTS, STAFF } from './demo';
 import { D, H, NOW, firstName, goesDC, uid } from '../lib/time';
 import { SHIFTS } from '../lib/rota';
+import { SLOTS, addDays, dateKey, slotEnd } from '../lib/checklists';
 
 /** Builds the fake records the demo starts with. */
 export function seed(): CareData {
@@ -45,5 +46,52 @@ export function seed(): CareData {
     a: 'Day centre bus was 30 minutes late.', b: 'Zara repeated "bus now" loudly and cried.', c: 'Staff showed the bus time on her visual clock and gave a snack. Settled.', reviewed: false });
   incidents.push({ id: uid(), client: 'c1', staff: 'Sam Carter', time: NOW - D - 2 * H, level: 'Low',
     a: 'Fire alarm test without warning.', b: 'Leo covered ears and ran to his bedroom.', c: 'Gave headphones and stayed nearby. Settled in 5 minutes.', reviewed: true, reviewer: 'Helen Brooks', reviewNote: "Add fire alarm test dates to Leo's weekly picture plan." });
-  return { v: 3, notes, incidents, handovers, status };
+  return { v: 4, notes, incidents, handovers, status, checklists: seedChecklists() };
+}
+
+const NOT_DONE: Record<string, string> = {
+  washing: 'Basket not full yet – will do tomorrow.',
+  ironing: 'No time – person was unsettled after tea.',
+  body: 'Person refused – will try again next shift.',
+  books: 'Book left at day centre.',
+  kitchen: 'Oven still in use for tea at end of shift.',
+  bathroom: 'Person was in the bath until end of shift.',
+  floors: 'Person asleep – hoover too loud.',
+  bins: 'Bin bags ran out – added to shopping list.',
+  mop: 'Floor wet from shower leak – reported to maintenance.',
+  fridge: 'Food shop arriving in the morning – will do after.',
+};
+
+/** Last 7 days of handover and cleaning sheets, with a few ✗ answers and a few missing shifts. */
+function seedChecklists(): Checklist[] {
+  const out: Checklist[] = [];
+  const today = dateKey(new Date(NOW));
+  CLIENTS.forEach((c, i) => {
+    for (let back = 7; back >= 0; back--) {
+      const date = addDays(today, -back);
+      (['handover', 'cleaning'] as ChecklistKind[]).forEach((kind, ki) =>
+        SLOTS[kind].forEach((slot, si) => {
+          const end = slotEnd(slot, date);
+          if (end > NOW) return;
+          if ((i * 5 + back * 3 + si + ki) % 19 === 4) return; // forgotten sheet
+          const marks: Record<string, CheckMark> = {}, comments: Record<string, string> = {};
+          slot.tasks.forEach((t, ti) => {
+            let m: CheckMark = 'yes';
+            if (kind === 'handover') {
+              if (t.id === 'prn') m = 'no';
+              else if (t.id === 'books' && (slot.id !== 'day' || !c.dc.length)) m = 'na';
+              else if ((t.id === 'ironing' || t.id === 'washing') && slot.id === 'early') m = 'na';
+            }
+            if (m === 'yes' && NOT_DONE[t.id] && (i * 7 + back * 5 + ti * 3 + si) % 41 === 0) {
+              m = 'no';
+              comments[t.id] = NOT_DONE[t.id];
+            }
+            marks[t.id] = m;
+          });
+          out.push({ id: uid(), kind, client: c.id, date, slot: slot.id, marks, comments, comment: '', staff: STAFF[(i * 3 + back + si) % STAFF.length], time: end - 10 * 60000 });
+        }),
+      );
+    }
+  });
+  return out;
 }
