@@ -1,6 +1,6 @@
 import { CLIENTS, UNITS } from '../data/demo';
 import { firstName, isToday } from '../lib/time';
-import { SHIFTS, currentShift, rota, staffOnShift } from '../lib/rota';
+import { SHIFTS, currentShift, rotaNow, staffOnShift } from '../lib/rota';
 import { useApp, useUser } from '../app/AppState';
 import { useData } from '../store/CareDataContext';
 import { RatioPill, UnitTag, WherePill } from '../components/badges';
@@ -16,7 +16,7 @@ export function ManagerHome() {
   const open = db.incidents.filter((i) => !i.reviewed);
   const todayNotes = db.notes.filter((n) => isToday(n.time));
   const missing = CLIENTS.filter((c) => !todayNotes.some((n) => n.client === c.id));
-  const cs = currentShift(), r = rota(0, cs);
+  const cs = currentShift(), r = rotaNow(db.rotas);
   const onShift = staffOnShift(r);
   const atDC = CLIENTS.filter((c) => db.status[c.id].where === 'dc').length;
   return (
@@ -47,7 +47,7 @@ export function ManagerHome() {
             <div key={c.id} className="flat" style={{ cursor: 'pointer' }} onClick={() => go('client', { client: c.id, tab: 'notes' })}>
               <div className="grow">
                 <b>{c.flat}</b> – {c.name} <RatioPill client={c} />
-                <div className="small muted">Staff: {r[c.id].join(', ')}</div>
+                <div className="small muted">Staff: {r[c.id].join(', ') || 'nobody on the rota'}</div>
               </div>
               <WherePill client={c} />
             </div>

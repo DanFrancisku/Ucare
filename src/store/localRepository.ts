@@ -1,5 +1,5 @@
 import type { CareData, CareNote, ShiftName } from '../types';
-import { seed } from '../data/seed';
+import { seed, seedRotas } from '../data/seed';
 import { noteShift } from '../lib/rota';
 import type { CareRepository } from './repository';
 import { upsertChecklist } from './checklists';
@@ -15,8 +15,9 @@ function read(): CareData {
     /* ignore broken or blocked storage */
   }
   if (db && (db.v as number) === 2) db = fromV2(db);
-  if (db && (db.v as number) === 3) db = { ...db, v: 4, checklists: [] };
-  return db && db.v === 4 ? db : seed();
+  if (db && (db.v as number) === 3) db = { ...db, v: 4 as never, checklists: [] };
+  if (db && (db.v as number) === 4) db = { ...db, v: 5, rotas: seedRotas() };
+  return db && db.v === 5 ? db : seed();
 }
 
 /** v2 notes were short entries with a type ("Food & drink"…). Keep them, put the type in the text and work out the shift from the time. */
@@ -27,7 +28,7 @@ function fromV2(old: CareData): CareData {
     shift: n.shift || noteShift(n.time).name,
     text: cat ? `${cat}: ${n.text}` : n.text,
   }));
-  return { ...old, v: 4, notes, checklists: [] };
+  return { ...old, v: 4 as never, notes, checklists: [] };
 }
 
 /** Saved in this browser only. */
@@ -59,6 +60,10 @@ export function createLocalRepository(): CareRepository {
     },
     async saveChecklist(checklist) {
       db = { ...db, checklists: upsertChecklist(db.checklists, checklist) };
+      save();
+    },
+    async saveRota(rota) {
+      db = { ...db, rotas: [...db.rotas.filter((r) => r.id !== rota.id), rota] };
       save();
     },
     async reviewIncident(id, review) {

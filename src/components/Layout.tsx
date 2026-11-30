@@ -28,7 +28,7 @@ export function BottomNav() {
   const { nav, go, openSheet } = useApp();
   const tap = (v: View | '+') => {
     if (v === '+') return openSheet('note');
-    go(v, v === 'clients' ? { unit: user.unit || 'all' } : v === 'rota' ? { day: 0, shift: currentShift() } : {});
+    go(v, v === 'clients' ? { unit: user.unit || 'all' } : v === 'rota' ? { rotaWeek: null, day: (new Date().getDay() + 6) % 7, shift: currentShift() } : {});
   };
   return (
     <nav className="nav">

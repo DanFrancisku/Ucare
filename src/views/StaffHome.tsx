@@ -14,7 +14,7 @@ export function StaffHome() {
   const user = useUser();
   const { go, openSheet } = useApp();
   const db = useData();
-  const ms = myShift(user.name);
+  const ms = myShift(db.rotas, user.name);
   if (!ms)
     return (
       <div className="page">

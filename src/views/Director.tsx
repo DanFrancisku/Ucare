@@ -1,7 +1,7 @@
 import { CLIENTS, COMPANY, UNITS, getClient } from '../data/demo';
 import type { Level } from '../types';
 import { D, NOW, isToday } from '../lib/time';
-import { currentShift, rota, staffOnShift } from '../lib/rota';
+import { rotaNow, staffOnShift } from '../lib/rota';
 import { useData } from '../store/CareDataContext';
 import { UnitTag } from '../components/badges';
 
@@ -13,7 +13,7 @@ export function Director() {
   const byUnit = (u: string) => tn.filter((n) => getClient(n.client).unit === u).length;
   const max = Math.max(1, ...UNITS.map((u) => byUnit(u.id)));
   const covered = CLIENTS.filter((c) => tn.some((n) => n.client === c.id)).length;
-  const onShift = staffOnShift(rota(0, currentShift()));
+  const onShift = staffOnShift(rotaNow(db.rotas));
   return (
     <div className="page">
       <h1>Company overview</h1>

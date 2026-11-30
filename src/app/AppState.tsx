@@ -4,7 +4,7 @@ import { USERS } from '../data/demo';
 
 export type View = 'home' | 'clients' | 'client' | 'rota' | 'incidents' | 'more';
 export type ClientTab = 'notes' | 'inc' | 'ho' | 'checks';
-export type SheetType = 'note' | 'incident' | 'handover' | 'review' | `ck-${ChecklistKind}`;
+export type SheetType = 'note' | 'incident' | 'handover' | 'review' | `ck-${ChecklistKind}` | 'rota-cell' | 'rota-day';
 
 /** Screen state. Same fields as the original demo's `S` object. */
 export interface Nav {
@@ -20,9 +20,12 @@ export interface Nav {
   /** Which paper form the Checklists tab shows, and for which date (handover) or week (cleaning). */
   ck: ChecklistKind;
   ckDate: string | null;
+  /** Rota: Monday of the week shown (null = this week), and whole-week table or one day as a list. */
+  rotaWeek: string | null;
+  rotaMode: 'week' | 'day';
 }
 
-const START: Nav = { view: 'home', unit: 'all', client: null, tab: 'notes', day: 0, shift: 0, incFilter: 'open', q: '', sheet: null, ck: 'handover', ckDate: null };
+const START: Nav = { view: 'home', unit: 'all', client: null, tab: 'notes', day: 0, shift: 0, incFilter: 'open', q: '', sheet: null, ck: 'handover', ckDate: null, rotaWeek: null, rotaMode: 'week' };
 
 interface AppStateApi {
   /** The signed-in demo user. Becomes the Supabase auth user + profile later. */

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { CareData, CareNote, Checklist, Handover, Incident, Level, WhereKey } from '../types';
+import type { CareData, CareNote, Checklist, Handover, Incident, Level, RotaWeek, WhereKey } from '../types';
 import { uid } from '../lib/time';
 import { repository } from '.';
 import { upsertChecklist } from './checklists';
@@ -15,6 +15,8 @@ interface CareDataApi {
   addIncident(i: NewIncident): Promise<void>;
   addHandover(h: NewHandover): Promise<void>;
   saveChecklist(c: NewChecklist): Promise<void>;
+  /** Save a unit's weekly rota; stamps who changed it and when. */
+  saveRota(r: RotaWeek, by: string): Promise<void>;
   reviewIncident(id: string, reviewer: string, reviewNote: string): Promise<void>;
   setWhere(clientId: string, where: WhereKey, by: string): Promise<void>;
   reset(): Promise<void>;
@@ -54,6 +56,12 @@ export function CareDataProvider({ children }: { children: ReactNode }) {
     setData((d) => d && { ...d, checklists: upsertChecklist(d.checklists, checklist) });
   }, []);
 
+  const saveRota = useCallback(async (r: RotaWeek, by: string) => {
+    const rota: RotaWeek = { ...r, updatedBy: by, updated: Date.now() };
+    await repository.saveRota(rota);
+    setData((d) => d && { ...d, rotas: [...d.rotas.filter((x) => x.id !== rota.id), rota] });
+  }, []);
+
   const reviewIncident = useCallback(async (id: string, reviewer: string, reviewNote: string) => {
     await repository.reviewIncident(id, { reviewer, reviewNote });
     setData((d) => d && { ...d, incidents: d.incidents.map((i) => (i.id === id ? { ...i, reviewed: true, reviewer, reviewNote } : i)) });
@@ -70,8 +78,8 @@ export function CareDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const api = useMemo(
-    () => ({ data, addNote, addIncident, addHandover, saveChecklist, reviewIncident, setWhere, reset }),
-    [data, addNote, addIncident, addHandover, saveChecklist, reviewIncident, setWhere, reset],
+    () => ({ data, addNote, addIncident, addHandover, saveChecklist, saveRota, reviewIncident, setWhere, reset }),
+    [data, addNote, addIncident, addHandover, saveChecklist, saveRota, reviewIncident, setWhere, reset],
   );
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

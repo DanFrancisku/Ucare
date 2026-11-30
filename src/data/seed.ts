@@ -1,7 +1,7 @@
-import type { CareData, CareNote, CheckMark, Checklist, ChecklistKind, Handover, Incident, ShiftName, WhereStatus } from '../types';
-import { CLIENTS, STAFF } from './demo';
+import type { CareData, CareNote, CheckMark, Checklist, ChecklistKind, Handover, Incident, RotaWeek, ShiftName, WhereStatus } from '../types';
+import { CLIENTS, STAFF, UNITS } from './demo';
 import { D, H, NOW, firstName, goesDC, uid } from '../lib/time';
-import { SHIFTS } from '../lib/rota';
+import { SHIFTS, demoRota, thisWeek } from '../lib/rota';
 import { SLOTS, addDays, dateKey, slotEnd } from '../lib/checklists';
 
 /** Builds the fake records the demo starts with. */
@@ -46,7 +46,12 @@ export function seed(): CareData {
     a: 'Day centre bus was 30 minutes late.', b: 'Zara repeated "bus now" loudly and cried.', c: 'Staff showed the bus time on her visual clock and gave a snack. Settled.', reviewed: false });
   incidents.push({ id: uid(), client: 'c1', staff: 'Sam Carter', time: NOW - D - 2 * H, level: 'Low',
     a: 'Fire alarm test without warning.', b: 'Leo covered ears and ran to his bedroom.', c: 'Gave headphones and stayed nearby. Settled in 5 minutes.', reviewed: true, reviewer: 'Helen Brooks', reviewNote: "Add fire alarm test dates to Leo's weekly picture plan." });
-  return { v: 4, notes, incidents, handovers, status, checklists: seedChecklists() };
+  return { v: 5, notes, incidents, handovers, status, checklists: seedChecklists(), rotas: seedRotas() };
+}
+
+/** This week's rota for every unit. Next week is left empty so managers can try "Create rota". */
+export function seedRotas(): RotaWeek[] {
+  return UNITS.map((u) => demoRota(u.id, thisWeek(NOW)));
 }
 
 const NOT_DONE: Record<string, string> = {
