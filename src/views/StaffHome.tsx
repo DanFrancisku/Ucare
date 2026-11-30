@@ -7,6 +7,7 @@ import { WhereButtons } from '../components/WhereButtons';
 import { QuickActions } from '../components/QuickActions';
 import { NoteCard } from '../components/NoteCard';
 import { HandoverCard } from '../components/HandoverCard';
+import { ChecklistButtons } from '../components/ChecklistButtons';
 
 /** Support worker's home: today's shift, their person, quick actions. */
 export function StaffHome() {
@@ -39,7 +40,7 @@ export function StaffHome() {
       {inNoteWindow(ms.shift) && !mine && (
         <div className="card" style={{ background: '#fdf0dc', borderColor: '#f0d3a6' }}>
           ✍️ <b>Time to write your care note</b>
-          <div className="small muted">Your shift ends at {endTime(ms.shift)}. Write one paragraph about {first}'s whole shift.</div>
+          <div className="small muted">Your shift ends at {endTime(ms.shift)}. Write one paragraph about {first}'s whole shift, then sign the handover sheet and cleaning schedule below.</div>
           <button className="btn full" style={{ marginTop: 10 }} onClick={() => openSheet('note', c.id)}>Write care note</button>
         </div>
       )}
@@ -58,6 +59,9 @@ export function StaffHome() {
       <WhereButtons client={c} />
       <h2>Quick actions</h2>
       <QuickActions clientId={c.id} />
+      <h2>Before you leave: {c.flat} checklists</h2>
+      <ChecklistButtons clientId={c.id} />
+      <div className="hint">Tick what has been done this shift and sign. If something was not done, say why so the next shift knows.</div>
       <h2>Last handover for {c.flat}</h2>
       {ho ? <HandoverCard handover={ho} /> : <div className="empty">No handover yet.</div>}
       <h2>Today's care notes for {first}</h2>

@@ -98,11 +98,40 @@ export interface WhereStatus {
   by: string;
 }
 
+export type ChecklistKind = 'handover' | 'cleaning';
+/** yes = done / ✓, no = not done / ✗, na = not needed this shift (–). */
+export type CheckMark = 'yes' | 'no' | 'na';
+
+/**
+ * One shift's part of a paper form, filled in by the support worker before they leave:
+ * - `handover`: Shift Handover Sheet (per flat, per date, 4 shifts)
+ * - `cleaning`: Daily Cleaning Schedule (per flat, one day column, 3 shifts)
+ * Saving the same flat/date/shift again replaces it (the worker corrects their own sheet).
+ */
+export interface Checklist {
+  id: string;
+  kind: ChecklistKind;
+  client: string;
+  /** Sheet date YYYY-MM-DD. Night shifts use the date they started. */
+  date: string;
+  /** Shift id from `src/lib/checklists.ts`. */
+  slot: string;
+  marks: Record<string, CheckMark>;
+  /** Per-task comment; required for cleaning tasks marked ✗ (explain at handover). */
+  comments: Record<string, string>;
+  /** Anything else for the next shift. */
+  comment: string;
+  /** Signed by (the signed-in worker's name). */
+  staff: string;
+  time: number;
+}
+
 /** Everything that changes. Today it is saved in localStorage. */
 export interface CareData {
-  v: 3;
+  v: 4;
   notes: CareNote[];
   incidents: Incident[];
   handovers: Handover[];
   status: Record<string, WhereStatus>;
+  checklists: Checklist[];
 }

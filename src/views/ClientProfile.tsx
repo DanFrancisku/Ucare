@@ -9,6 +9,8 @@ import { QuickActions } from '../components/QuickActions';
 import { NoteCard } from '../components/NoteCard';
 import { IncidentCard } from '../components/IncidentCard';
 import { HandoverCard } from '../components/HandoverCard';
+import { ChecklistButtons } from '../components/ChecklistButtons';
+import { ChecklistView } from '../components/ChecklistView';
 
 /** One person's profile: who is with them, about them, notes / incidents / handovers. */
 export function ClientProfile() {
@@ -64,15 +66,23 @@ export function ClientProfile() {
         <div className="card"><h4>🌿 What helps</h4><p>{c.calm}</p></div>
       </div>
       {canWrite && <QuickActions clientId={c.id} style={{ marginTop: 12 }} />}
+      {canWrite && (
+        <>
+          <h2>This shift's checklists for {c.flat}</h2>
+          <ChecklistButtons clientId={c.id} />
+        </>
+      )}
       <div className="tabs" style={{ marginTop: 16 }}>
         {tab('notes', `Notes (${notes.length})`)}
         {tab('inc', `Incidents (${incs.length})`)}
         {tab('ho', `Handovers (${hos.length})`)}
+        {tab('checks', 'Checklists')}
       </div>
       {nav.tab === 'notes'
         ? notes.length ? notes.map((n) => <NoteCard key={n.id} note={n} showClient={false} />) : <div className="empty">No notes yet.</div>
         : nav.tab === 'inc'
           ? incs.length ? incs.map((i) => <IncidentCard key={i.id} incident={i} />) : <div className="empty">No incidents. 🎉</div>
+          : nav.tab === 'checks' ? <ChecklistView clientId={c.id} />
           : hos.length ? hos.map((h) => <HandoverCard key={h.id} handover={h} metaClass="meta small muted" />) : <div className="empty">No handovers yet.</div>}
     </div>
   );

@@ -85,3 +85,30 @@ td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
 .where button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 .flat{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
 .flat:last-child{border-bottom:0}
+.task{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.task.missed{border-color:#f0c2bb;background:#fdf5f4}
+.task-label{font-weight:700;font-size:15px;margin-bottom:6px}
+.yn{margin-top:6px}
+.yn button{min-width:64px}
+.yn button.yes.on{background:var(--ok);border-color:var(--ok)}
+.yn button.no.on{background:var(--bad);border-color:var(--bad)}
+.yn button.na.on{background:var(--muted);border-color:var(--muted)}
+.ck-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ck-btns button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;text-align:left;font-weight:800;font-size:14px}
+.ck-btns .ic{font-size:24px;display:block}
+.grid-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.grid{font-size:13px;min-width:460px}
+.grid th{background:var(--soft);color:var(--brand-d);font-size:12px;text-align:center;white-space:nowrap}
+.grid th:first-child,.grid td:first-child{text-align:left;width:42%;white-space:normal}
+.grid td{text-align:center;border-left:1px solid var(--line);vertical-align:middle}
+.grid td.y{color:var(--ok);font-weight:800}
+.grid td.n{color:var(--bad);font-weight:800;background:#fdf5f4}
+.grid td.na{color:var(--muted)}
+.grid td.gap{background:#fdf0dc}
+.grid tr.sig td{font-size:12px;color:var(--muted);font-weight:700}
+.grid th.today{background:var(--brand);color:#fff}
+.datenav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.datenav button{border:1px solid var(--line);background:var(--card);border-radius:10px;width:38px;height:38px;cursor:pointer;font-weight:800}
+.datenav b{flex:1;text-align:center}
+.datenav button:disabled{opacity:.35;cursor:default}
+.grid.hand{min-width:0}.grid.hand th{white-space:normal}.grid.hand th:first-child,.grid.hand td:first-child{width:36%}

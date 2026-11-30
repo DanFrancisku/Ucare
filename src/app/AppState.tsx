@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import type { DemoUser, Role, UnitId } from '../types';
+import type { ChecklistKind, DemoUser, Role, UnitId } from '../types';
 import { USERS } from '../data/demo';
 
 export type View = 'home' | 'clients' | 'client' | 'rota' | 'incidents' | 'more';
-export type ClientTab = 'notes' | 'inc' | 'ho';
-export type SheetType = 'note' | 'incident' | 'handover' | 'review';
+export type ClientTab = 'notes' | 'inc' | 'ho' | 'checks';
+export type SheetType = 'note' | 'incident' | 'handover' | 'review' | `ck-${ChecklistKind}`;
 
 /** Screen state. Same fields as the original demo's `S` object. */
 export interface Nav {
@@ -17,9 +17,12 @@ export interface Nav {
   incFilter: 'open' | 'done';
   q: string;
   sheet: { type: SheetType; ref?: string } | null;
+  /** Which paper form the Checklists tab shows, and for which date (handover) or week (cleaning). */
+  ck: ChecklistKind;
+  ckDate: string | null;
 }
 
-const START: Nav = { view: 'home', unit: 'all', client: null, tab: 'notes', day: 0, shift: 0, incFilter: 'open', q: '', sheet: null };
+const START: Nav = { view: 'home', unit: 'all', client: null, tab: 'notes', day: 0, shift: 0, incFilter: 'open', q: '', sheet: null, ck: 'handover', ckDate: null };
 
 interface AppStateApi {
   /** The signed-in demo user. Becomes the Supabase auth user + profile later. */
