@@ -1,5 +1,5 @@
 import { CLIENTS, HANDOVER_SHIFTS } from '../data/demo';
-import { currentShift, myShift } from '../lib/rota';
+import { currentShift, myShift, noteShift } from '../lib/rota';
 import { useApp, useUser } from '../app/AppState';
 import { HandoverForm, IncidentForm, NoteForm, ReviewForm } from './forms';
 
@@ -12,7 +12,7 @@ export function ActiveSheet() {
   if (type === 'review') return <ReviewForm key={ref} incidentId={ref!} />;
   const ms = user.role === 'staff' ? myShift(user.name) : null;
   const client = ref || (ms ? ms.client.id : CLIENTS[0].id);
-  if (type === 'note') return <NoteForm client={client} />;
+  if (type === 'note') return <NoteForm client={client} shift={(ms ? ms.shift : noteShift()).name} />;
   if (type === 'incident') return <IncidentForm client={client} />;
   return <HandoverForm client={client} shift={HANDOVER_SHIFTS[currentShift()]} />;
 }

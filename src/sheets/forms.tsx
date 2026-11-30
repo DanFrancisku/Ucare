@@ -1,6 +1,10 @@
 import { useState } from 'react';
-import { CATS, HANDOVER_SHIFTS, LEVELS, MOODS, getClient } from '../data/demo';
-import type { Level } from '../types';
+import { HANDOVER_SHIFTS, LEVELS, MOODS, NOTE_TOPICS, getClient } from '../data/demo';
+import type { Level, ShiftName } from '../types';
+import { SHIFTS, endTime } from '../lib/rota';
+import { firstName, isToday } from '../lib/time';
+
+const SHIFT_NAMES = SHIFTS.map((x) => x.name);
 import { useApp, useUser } from '../app/AppState';
 import { useToast } from '../app/Toast';
 import { useCareData, useData } from '../store/CareDataContext';
@@ -8,32 +12,44 @@ import { Chips } from '../components/Chips';
 import { Sheet } from './Sheet';
 import { ClientSelect } from './ClientSelect';
 
-export function NoteForm({ client: initial }: { client: string }) {
+export function NoteForm({ client: initial, shift: initialShift }: { client: string; shift: ShiftName }) {
   const user = useUser();
   const { closeSheet } = useApp();
   const { addNote } = useCareData();
+  const db = useData();
   const toast = useToast();
   const [client, setClient] = useState(initial);
-  const [cat, setCat] = useState(CATS[0]);
+  const [shift, setShift] = useState<ShiftName>(initialShift);
   const [mood, setMood] = useState('🙂');
   const [text, setText] = useState('');
   const [family, setFamily] = useState(false);
+  const s = SHIFTS.find((x) => x.name === shift)!;
+  const already = db.notes.some((n) => n.client === client && n.staff === user.name && n.shift === shift && isToday(n.time));
   const save = async () => {
-    if (!text.trim()) return toast('Please write what happened');
-    await addNote({ client, staff: user.name, cat, mood, text: text.trim(), family });
+    if (!text.trim()) return toast('Please write your note for the shift');
+    await addNote({ client, staff: user.name, shift, mood, text: text.trim(), family });
     closeSheet();
     toast('Care note saved ✓');
   };
   return (
-    <Sheet title="📝 New care note">
+    <Sheet title="📝 End-of-shift care note">
       <ClientSelect value={client} onChange={setClient} />
-      <label>Type</label>
-      <Chips options={CATS} value={cat} onChange={setCat} />
-      <label>Mood</label>
+      <label>Shift</label>
+      <Chips<ShiftName> options={SHIFT_NAMES} value={shift} onChange={setShift} />
+      <label>Overall mood this shift</label>
       <Chips options={MOODS} value={mood} onChange={setMood} className="moods" />
-      <label>What happened?</label>
-      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Write facts: what you saw, what they did, what you did." />
-      <div className="hint">Time and your name are added for you.</div>
+      <label>Care note for the whole shift</label>
+      <div className="hint" style={{ marginTop: 0, marginBottom: 6 }}>Write it all together in one paragraph. Think about: {NOTE_TOPICS.join(' · ')}.</div>
+      <textarea
+        className="long"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={`e.g. ${firstName(getClient(client).name)} got up at 8am and had a shower with one prompt. Ate all breakfast. Went to day centre 10–2 and was happy when collected. Ate pasta for tea and drank well. Calm evening watching TV…`}
+      />
+      <div className="hint">
+        Write this in the last 30 minutes of your shift (the {s.name.toLowerCase()} shift ends at {endTime(s)}). Time and your name are added for you.
+      </div>
+      {already && <div className="hint" style={{ color: 'var(--bad)' }}>You already wrote a note for {firstName(getClient(client).name)} this shift. Only add another if you missed something.</div>}
       <label className="check">
         <input type="checkbox" checked={family} onChange={(e) => setFamily(e.target.checked)} /> Share with family
       </label>

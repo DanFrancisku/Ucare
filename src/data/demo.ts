@@ -42,7 +42,8 @@ export const USERS: Record<Role, DemoUser> = {
 
 export const COMPANY = 'Persons Care';
 export const DC_TIME = '10:00–14:00';
-export const CATS = ['Personal care', 'Food & drink', 'Activity', 'Day centre', 'Mood', 'Sleep', 'Health', 'Other'];
+/** Prompts shown while writing the end-of-shift note (not separate entries). */
+export const NOTE_TOPICS = ['Personal care', 'Food & drink', 'Day centre / activities', 'Mood & behaviour', 'Health & meds', 'Sleep', 'Anything else'];
 export const MOODS = ['😄', '🙂', '😐', '😟', '😠'];
 export const LEVELS: Level[] = ['Low', 'Medium', 'High'];
 export const HANDOVER_SHIFTS = ['Day → Evening', 'Evening → Night', 'Night → Day'];

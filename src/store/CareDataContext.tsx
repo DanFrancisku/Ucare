@@ -3,7 +3,7 @@ import type { CareData, CareNote, Handover, Incident, Level, WhereKey } from '..
 import { uid } from '../lib/time';
 import { repository } from '.';
 
-export type NewNote = Pick<CareNote, 'client' | 'staff' | 'cat' | 'mood' | 'text' | 'family'>;
+export type NewNote = Pick<CareNote, 'client' | 'staff' | 'shift' | 'mood' | 'text' | 'family'>;
 export type NewIncident = Pick<Incident, 'client' | 'staff' | 'a' | 'b' | 'c'> & { level: Level };
 export type NewHandover = Pick<Handover, 'client' | 'staff' | 'shift' | 'text'>;
 
