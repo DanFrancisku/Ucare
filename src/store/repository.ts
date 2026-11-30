@@ -1,4 +1,4 @@
-import type { CareData, CareNote, Checklist, Handover, Incident, WhereStatus } from '../types';
+import type { CareData, CareNote, Checklist, Handover, Incident, RotaWeek, WhereStatus } from '../types';
 
 /**
  * The one place the app reads and writes care records.
@@ -15,6 +15,8 @@ export interface CareRepository {
   addHandover(handover: Handover): Promise<void>;
   /** Adds the sheet, or replaces the one for the same kind/flat/date/shift. */
   saveChecklist(checklist: Checklist): Promise<void>;
+  /** Adds or replaces one unit's weekly rota (managers only). */
+  saveRota(rota: RotaWeek): Promise<void>;
   reviewIncident(id: string, review: { reviewer: string; reviewNote: string }): Promise<void>;
   setWhere(clientId: string, status: WhereStatus): Promise<void>;
   /** Demo only: put the fake data back. */

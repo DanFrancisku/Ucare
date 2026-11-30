@@ -12,6 +12,10 @@ Ucare is care software for supported living and care homes (SEND / autism care).
 - Day centre days, and "where is the person now"
 - Care notes, incidents (ABC), handovers per flat, rota
 - Manager review of incidents, director overview
+- Weekly rota per unit, laid out like the paper rota (a row per day and shift, a column per flat,
+  plus Admin and Notes). Managers create it (empty, or copied from last week) and tap any box to
+  add or change staff and notes. Support workers see "My shifts this week" and the whole rota.
+  Everyone can download the rota as a PDF or share it (on a phone the share menu offers WhatsApp).
 - Shift handover sheet (per flat, per day: 7am–9:15am, 9:15am–3pm, 3pm–10pm, 9:45pm–7am) and
   daily cleaning schedule (per flat, week commencing, day / evening / night), ticked and signed by
   staff on their shift. Managers see unsigned shifts and tasks not done on the "Now" screen, and
@@ -47,7 +51,8 @@ src/
     seed.ts             fake records the demo starts with
   lib/
     time.ts             date/time helpers
-    rota.ts             shifts and the demo rota
+    rota.ts             shifts, the weekly rota helpers and the demo rota
+    rotaPdf.ts          rota PDF (jsPDF) + share / download
     checklists.ts       handover sheet + cleaning schedule tasks and shift times
   store/
     repository.ts       CareRepository – the one interface for reading/writing records

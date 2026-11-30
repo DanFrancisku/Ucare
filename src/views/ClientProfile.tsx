@@ -1,6 +1,6 @@
 import { DC_TIME, getClient } from '../data/demo';
 import { firstName } from '../lib/time';
-import { SHIFTS, currentShift, rota } from '../lib/rota';
+import { SHIFTS, currentShift, rotaNow } from '../lib/rota';
 import { useApp, useUser, type ClientTab } from '../app/AppState';
 import { useData } from '../store/CareDataContext';
 import { Avatar, RatioPill, UnitTag, WherePill } from '../components/badges';
@@ -23,7 +23,7 @@ export function ClientProfile() {
   const incs = db.incidents.filter((i) => i.client === c.id).sort((a, b) => b.time - a.time);
   const hos = db.handovers.filter((h) => h.client === c.id).sort((a, b) => b.time - a.time);
   const cs = currentShift();
-  const now = rota(0, cs)[c.id];
+  const now = rotaNow(db.rotas)[c.id];
   const canWrite = user.role === 'staff' || user.role === 'manager';
   const tab = (t: ClientTab, label: string) => (
     <button className={nav.tab === t ? 'on' : ''} onClick={() => go('client', { tab: t })}>{label}</button>

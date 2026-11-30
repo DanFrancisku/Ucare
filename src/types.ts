@@ -126,12 +126,42 @@ export interface Checklist {
   time: number;
 }
 
+/** One box on the rota: who works with a person on one shift, plus a short note
+ *  like the paper rota ("Day centre", "(7am)", "local walk", "home"). */
+export interface RotaCell {
+  staff: string[];
+  note: string;
+}
+
+/**
+ * One unit's weekly rota (Monday to Sunday), laid out like the paper rota:
+ * a row per day and shift, a column per flat, plus Admin and Notes columns.
+ * Managers create and change it; everyone else can only read it.
+ */
+export interface RotaWeek {
+  id: string;
+  unit: UnitId;
+  /** Monday of the week, YYYY-MM-DD. */
+  week: string;
+  /** Key: `${date}|${shiftId}|${clientId}` (see `cellKey` in src/lib/rota.ts). */
+  cells: Record<string, RotaCell>;
+  /** ADMIN column, per date. */
+  admin: Record<string, string>;
+  /** Right-hand notes column, per date (e.g. "Boogie night 6–7pm, all to attend"). */
+  dayNotes: Record<string, string>;
+  /** Notes printed under the rota (the yellow lines on the paper rota). */
+  footer: string;
+  updatedBy: string;
+  updated: number;
+}
+
 /** Everything that changes. Today it is saved in localStorage. */
 export interface CareData {
-  v: 4;
+  v: 5;
   notes: CareNote[];
   incidents: Incident[];
   handovers: Handover[];
   status: Record<string, WhereStatus>;
   checklists: Checklist[];
+  rotas: RotaWeek[];
 }
